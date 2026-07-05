@@ -1,6 +1,6 @@
-# 📊 Exploratory Data Analysis: Business Analyst & Data Professional Salaries (US)
+# 📊 Exploratory Data Analysis: Business Analyst Salaries (US)
 
-Welcome to the **Business Analyst & Data Professional Salaries** analytics project. This repository features a comprehensive Exploratory Data Analysis (EDA) investigating market compensation structures, high-value technical skill sets, and geographic salary disparities across the United States data talent landscape using a preprocessed dataset of 742 records and 29 variables[cite: 3].
+Welcome to the **Business Analyst Salaries** analytics project. This repository features a comprehensive Exploratory Data Analysis (EDA) investigating market compensation structures, high-value technical skill sets, and geographic salary disparities across the United States data talent landscape using a preprocessed dataset of 742 records and 29 variables[cite: 3].
 
 ## 📄 Project Files
 * [Hnin_BA Salaries Analysis Report.pdf](./Hnin_BA_Salaries_Analysis_Report.pdf) — Complete written report[cite: 3].
