@@ -1,0 +1,145 @@
+---
+title: "BA Salaries Analysis"
+author: "Hnin Nu Nu Aye"
+date: '`r Sys.Date()`'
+output: word_document
+---
+
+```{r}
+setwd(getwd())
+
+```
+
+```{r}
+library(readxl)
+library(ggplot2)
+library(dplyr)
+library(maps)
+library(tidyr)
+
+```
+
+```{r}
+data <- read_excel("dataset_business_analyst_salaries.xlsx")
+```
+
+```{r}
+show(data)
+```
+
+
+```{r}
+# Summary statistics for numerical variables
+summary(data$average_salary)
+```
+
+
+```{r}
+
+# Identify the top 5 job titles based on average salary
+top_job_titles <- data %>%
+  group_by(job_title) %>%
+  summarise(mean_salary = mean(average_salary, na.rm = TRUE)) %>%
+  arrange(desc(mean_salary)) %>%
+  slice_head(n = 6) %>%
+  pull(job_title)
+
+# Filter the original data for only the top 6 job titles
+filtered_data <- data %>%
+  filter(job_title %in% top_job_titles)
+
+# Create the histogram for the top 6 job titles
+ggplot(filtered_data, aes(x = average_salary)) +
+  geom_histogram(binwidth = 10, fill = "skyblue", color = "black") +
+  facet_wrap(~job_title, scales = "free_y") +
+  labs(title = "Average Salaries for Top 6 Job Titles",
+       x = "Average Salary (in thousands USD)",
+       y = "Count") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+
+
+```{r}
+
+# Group industries and select top 15
+top_industries <- data %>%
+  group_by(industry) %>%
+  summarise(count = n(), median_salary = median(average_salary)) %>%
+  arrange(desc(count)) %>%
+  slice_head(n = 15) %>%
+  pull(industry)
+
+# Modify the dataset to include an "Other" category
+data_modified <- data %>%
+  mutate(industry_grouped = ifelse(industry %in% top_industries, industry, "Other"))
+
+# Convert industry_grouped to a factor with "Other" last
+data_modified$industry_grouped <- factor(data_modified$industry_grouped,
+                                         levels = c(top_industries, "Other"))
+
+# Create the box plot
+ggplot(data_modified, aes(x = industry_grouped, y = average_salary)) +
+  geom_boxplot(fill = "skyblue", outlier.colour = "red", outlier.shape = 1) +
+  coord_flip() +
+  labs(title = "Salary Variation Across Top Industries",
+       x = "Industry",
+       y = "Average Salary (in thousands USD)") +
+  theme_minimal() +
+  theme(axis.text.y = element_text(size = 8))
+```
+```{r}
+
+# Define salary ranges
+data$salary_range <- cut(data$average_salary, 
+                         breaks = c(0, 50, 100, 150, 200, Inf),
+                         labels = c("0-50K", "50-100K", "100-150K", "150-200K", "200K+"),
+                         include.lowest = TRUE)
+
+# Select skills columns
+skill_cols <- c("python", "spark", "aws", "excel", "sql", "sas", "keras", "pytorch", "scikit", "tensor", "hadoop", "tableau", "powerbi", "flink", "mongodb", "google_analytics")
+
+# Reshape data for heatmap
+heatmap_data <- data %>%
+  select(salary_range, all_of(skill_cols)) %>%
+  pivot_longer(cols = all_of(skill_cols), names_to = "skill", values_to = "value") %>%
+  group_by(salary_range, skill) %>%
+  summarise(skill_freq = mean(value == "Yes", na.rm = TRUE), .groups = "drop")
+
+# Create heatmap
+ggplot(heatmap_data, aes(x = skill, y = salary_range, fill = skill_freq)) +
+  geom_tile() +
+  scale_fill_gradient(low = "white", high = "steelblue") +
+  labs(title = "Correlation between Skills and Salary Ranges",
+       x = "Skills", y = "Salary Range", fill = "Frequency") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+```{r}
+# Calculate average salary by state
+state_salaries <- data %>%
+  group_by(location_state) %>%
+  summarise(avg_salary = mean(average_salary, na.rm = TRUE)) %>%
+  arrange(desc(avg_salary))
+
+# Create a horizontal bar chart
+ggplot(state_salaries, aes(x = reorder(location_state, avg_salary), y = avg_salary)) +
+  geom_bar(stat = "identity", fill = "steelblue") +
+  coord_flip() +
+  labs(title = "Average Data Professional Salaries by State",
+       x = "State",
+       y = "Average Salary ($K)") +
+  theme_minimal() +
+  theme(axis.text.x = element_text(size = 10),
+        axis.text.y = element_text(size = 7))
+```
+
+
+
+
+
+
+
+
